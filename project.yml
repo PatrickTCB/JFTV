@@ -1,0 +1,82 @@
+name: JFTV
+options:
+  bundleIdPrefix: app.coffey
+  createIntermediateGroups: true
+  deploymentTarget:
+    iOS: "27.0"
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_EMIT_LOC_STRINGS: YES
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    # Read from the environment only when generating the project:
+    #   export DEVELOPMENT_TEAM="your-team-id"
+    # before `xcodegen generate`. Unset, the placeholder text stays in the
+    # project and simulator builds need no signing at all.
+    DEVELOPMENT_TEAM: ${DEVELOPMENT_TEAM}
+
+packages:
+  JellyfinAPI:
+    url: https://github.com/jellyfin/jellyfin-sdk-swift.git
+    from: 3.3.1
+
+targets:
+  JFTV:
+    type: application
+    platform: iOS
+    sources:
+      - path: JFTV
+        type: syncedFolder
+    dependencies:
+      - package: JellyfinAPI
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.coffey.JFTV
+        PRODUCT_NAME: JFTV
+        # The Info.plist file supplies the keys Xcode can't generate
+        # (orientations, ATS, launch screen); these INFOPLIST_KEY_ settings
+        # are merged into it at build time and are what the General tab's
+        # Identity fields read — declared here so `xcodegen generate`
+        # doesn't blank them again.
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: JFTV/Info.plist
+        CODE_SIGN_ENTITLEMENTS: JFTV.entitlements
+        INFOPLIST_KEY_CFBundleDisplayName: JFTV
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.entertainment
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        # The asset catalog's app icon set is named "iOS" (see
+        # Resources/Assets.xcassets/iOS.appiconset), not Xcode's default.
+        ASSETCATALOG_COMPILER_APPICON_NAME: iOS
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_PREVIEWS: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+
+  JFTVTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: JFTVTests
+        type: syncedFolder
+    dependencies:
+      - target: JFTV
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.coffey.JFTVTests
+        GENERATE_INFOPLIST_FILE: YES
+        CURRENT_PROJECT_VERSION: "1"
+        MARKETING_VERSION: "0.1.0"
+
+schemes:
+  JFTV:
+    build:
+      targets:
+        JFTV: all
+        JFTVTests: [test]
+    run:
+      config: Debug
+    test:
+      targets:
+        - JFTVTests

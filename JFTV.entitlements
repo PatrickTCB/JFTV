@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- NSUbiquitousKeyValueStore: managed-playlist configurations sync
+	     through the user's iCloud (ADR-0004). Synchronizable Keychain
+	     items (the sign-in) need no entitlement of their own. -->
+	<key>com.apple.developer.ubiquity-kvstore-identifier</key>
+	<string>$(TeamIdentifierPrefix)app.coffey.JFTV</string>
+</dict>
+</plist>

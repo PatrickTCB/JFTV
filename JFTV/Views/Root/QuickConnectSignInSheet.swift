@@ -1,0 +1,120 @@
+import SwiftUI
+import UIKit
+
+/// The sheet a Quick Connect sign-in shows while it waits on the user: the
+/// code to enter on the Jellyfin server, and the wait for the approval that
+/// signs this device in.
+///
+/// There is no Verify step to come back to: the app polls the server itself
+/// while this sheet is up, and the sheet closes on its own once the sign-in
+/// lands. The user's half is only to enter the code — on the server's own
+/// web page, signed in as the account this app should become — so the link
+/// opens in the system browser rather than any webview the app could
+/// inspect.
+struct QuickConnectSignInSheet: View {
+    /// Where the flow has got to: asking the server for a code, showing one
+    /// while it waits for approval, or the failure that ended the wait.
+    enum State {
+        case starting
+        case waiting(code: String)
+        case failed(message: String)
+    }
+
+    let state: State
+    /// The server the code belongs to, for the browser link. Nil while the
+    /// typed address has not parsed; the flow reports that as a failure of
+    /// its own.
+    let jellyfinHost: URL?
+    /// Starts a fresh flow — a new code — after a failure.
+    let onRetry: () -> Void
+    /// Abandons the flow and closes the sheet.
+    let onCancel: () -> Void
+
+    /// A press event for the Copy Code button's haptic — the copy is
+    /// synchronous and silent, so the feeling is the confirmation.
+    @State private var copyPresses = 0
+
+    var body: some View {
+        NavigationStack {
+            List {
+                switch state {
+                case .starting:
+                    Section {
+                        HStack(spacing: 10) {
+                            ProgressView()
+                            Text("Asking the server for a code…")
+                                .foregroundStyle(.secondary)
+                        }
+                    } footer: {
+                        Text("Quick Connect signs you in without a password: the server gives this app a code, and you approve it while signed in to your Jellyfin server.")
+                    }
+                case .waiting(let code):
+                    Section {
+                        HStack {
+                            Text(code)
+                                .font(.system(.largeTitle, design: .monospaced))
+                                .textSelection(.enabled)
+                            Spacer()
+                        }
+                        .padding(.vertical, 4)
+
+                        Button {
+                            copyCode(code)
+                            copyPresses += 1
+                        } label: {
+                            Label("Copy Code", systemImage: "doc.on.doc")
+                        }
+                        HStack(spacing: 6) {
+                            ProgressView().controlSize(.small)
+                            Text("Waiting for approval…")
+                        }
+                        .foregroundStyle(.secondary)
+                    } footer: {
+                        Text("Enter this code on your Jellyfin server’s Quick Connect page.")
+                    }
+                case .failed(let message):
+                    Section {
+                        Label(message, systemImage: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.red)
+                        Button("Try Again") { onRetry() }
+                    }
+                }
+
+                if let quickConnectURL {
+                    Section {
+                        Link(destination: quickConnectURL) {
+                            Label("Open Quick Connect in your browser", systemImage: "safari")
+                        }
+                    } footer: {
+                        Text("Opens \(quickConnectURL.host() ?? "your Jellyfin server")/web/#/quickconnect in your default browser. Then sign in there if you aren’t already, and enter the code.")
+                    }
+                }
+            }
+            .navigationTitle("Quick Connect")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { onCancel() }
+                }
+            }
+        }
+        // On the stack, not the button: the waiting section can swap for a
+        // failure at any moment, taking the Copy button with it.
+        .sensoryFeedback(.success, trigger: copyPresses)
+    }
+
+    /// The server's own Quick Connect page: Jellyfin's web UI at
+    /// `/web/#/quickconnect`, built by hand because `URLComponents` treats
+    /// a `#` path as a fragment rather than the literal route the SPA
+    /// reads.
+    private var quickConnectURL: URL? {
+        guard let jellyfinHost else { return nil }
+        var base = jellyfinHost.absoluteString
+        while base.hasSuffix("/") { base.removeLast() }
+        return URL(string: base + "/web/#/quickconnect") ?? jellyfinHost
+    }
+
+    private func copyCode(_ code: String) {
+        UIPasteboard.general.string = code
+    }
+}
