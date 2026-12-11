@@ -27,6 +27,7 @@ struct AccountMenu: View {
                 }
             }
             Button(role: .destructive) {
+                keepData = true
                 isConfirmingSignOut = true
             } label: {
                 Label("Sign Out", systemImage: "rectangle.portrait.and.arrow.right")
@@ -34,12 +35,12 @@ struct AccountMenu: View {
         } label: {
             Label("Account", systemImage: "person.crop.circle")
         }
-        .confirmationDialog("Sign out of \(session.currentUser?.name ?? "this account")?", isPresented: $isConfirmingSignOut, titleVisibility: .visible) {
-            Toggle("Keep data", isOn: $keepData)
-            Button("Sign Out", role: .destructive) { signOut() }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Sign-out removes the saved sign-in from iCloud, so your other devices sign out too. With “Keep data” off, JFTV forgets the managed playlists it holds for this account on all your devices. The playlists themselves stay on your server and can be adopted again.")
+        .sheet(isPresented: $isConfirmingSignOut) {
+            SignOutSheet(
+                userName: session.currentUser?.name ?? "this account",
+                keepData: $keepData,
+                onSignOut: signOut
+            )
         }
     }
 
@@ -47,7 +48,48 @@ struct AccountMenu: View {
         if !keepData, let user = session.currentUser {
             managedPlaylists.removeAll(serverID: user.serverId, userID: user.id)
         }
-        keepData = true
         session.signOut()
+    }
+}
+
+/// The sign-out confirmation as a compact sheet. A `confirmationDialog`
+/// can't host the "Keep data" toggle — iOS action sheets render buttons
+/// only — so the choice lives in a real sheet instead. Signing out tears
+/// down the signed-in view tree, which dismisses this sheet with it.
+private struct SignOutSheet: View {
+    let userName: String
+    @Binding var keepData: Bool
+    var onSignOut: () -> Void
+
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Toggle("Keep data", isOn: $keepData)
+                } footer: {
+                    Text("With “Keep data” off, JFTV forgets the managed playlists it holds for this account on all your devices. The playlists themselves stay on your server and can be adopted again.")
+                }
+                Section {
+                    Button(role: .destructive) {
+                        onSignOut()
+                    } label: {
+                        Text("Sign Out")
+                            .frame(maxWidth: .infinity)
+                    }
+                } footer: {
+                    Text("Sign-out removes the saved sign-in from iCloud, so your other devices sign out too.")
+                }
+            }
+            .navigationTitle("Sign out of \(userName)?")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+            }
+        }
+        .presentationDetents([.medium])
     }
 }
