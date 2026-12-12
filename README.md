@@ -16,10 +16,10 @@ Once it's released, I'll have a link to it on AltStore here.
 
 ## Screenshots
 
-<img src="./Images/Home View.png" alt="View of the app's home screen. Shows playlists managed by JFTV." height="450"/>
-<img src="./Images/Update Text.png" alt="Update all your lists at once, whenever you want so that they always feel fresh." height="450"/><br />
-<img src="./Images/Create Playlist.png" alt="Playlist Creation screen" height="450"/>
-<img src="./Images/Custom Artwork Text.png" alt="Get it on AltStore" height="450"/><br />
-<img src="./Images/Add Shows.png" alt="Confirmation step of playlist creation process" height="450"/>
-<img src="./Images/Create Playlists Text.png" alt="Create lists that are like your own personal TV station" height="450"/><br />
+<img src="./Images/Home View.png" alt="View of the app's home screen. Shows playlists managed by JFTV." height="400"/>
+<img src="./Images/Update Text.png" alt="Update all your lists at once, whenever you want so that they always feel fresh." height="400"/><br />
+<img src="./Images/Create Playlist.png" alt="Playlist Creation screen" height="400"/>
+<img src="./Images/Custom Artwork Text.png" alt="Get it on AltStore" height="400"/><br />
+<img src="./Images/Add Shows.png" alt="Confirmation step of playlist creation process" height="400"/>
+<img src="./Images/Create Playlists Text.png" alt="Create lists that are like your own personal TV station" height="400"/><br />
 
