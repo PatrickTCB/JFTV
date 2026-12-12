@@ -5,6 +5,7 @@ appcast.xml
 !**/Contents.json
 !jftv.icon/icon.json
 !PALSource.json
+Raw Screenshots/*
 # macOS
 .DS_Store
 ._*
