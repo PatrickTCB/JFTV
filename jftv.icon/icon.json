@@ -6,6 +6,12 @@
     {
       "layers" : [
         {
+          "blend-mode-specializations" : [
+            {
+              "appearance" : "tinted",
+              "value" : "soft-light"
+            }
+          ],
           "fill-specializations" : [
             {
               "appearance" : "dark",
@@ -18,9 +24,23 @@
               "value" : "system-light"
             }
           ],
-          "glass" : false,
-          "image-name" : "thick tv2.png",
-          "name" : "thick tv2",
+          "glass-specializations" : [
+            {
+              "value" : false
+            },
+            {
+              "appearance" : "tinted",
+              "value" : false
+            }
+          ],
+          "image-name" : "thick tv3.png",
+          "name" : "thick tv3",
+          "opacity-specializations" : [
+            {
+              "appearance" : "tinted",
+              "value" : 0.8
+            }
+          ],
           "position-specializations" : [
             {
               "idiom" : "iOS",
